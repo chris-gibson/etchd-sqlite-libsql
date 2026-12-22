@@ -1,6 +1,6 @@
 # etchd-sqlite-libsql
 
-SQLite and libSQL stores for etchd-base. One store implementation runs on three drivers: Node's `node:sqlite`, Bun's `bun:sqlite`, and `@libsql/client` (a local file, a libSQL server or Turso). The package imports no driver; the service creates the connection and passes it through an adapter.
+SQLite and libSQL stores for [etchd-base](https://github.com/chris-gibson/etchd-base). One store implementation runs on three drivers: Node's `node:sqlite`, Bun's `bun:sqlite`, and `@libsql/client` (a local file, a libSQL server or Turso). The package imports no driver; the service creates the connection and passes it through an adapter.
 
 `createSqliteStore(client)` is the one entry point; the adapter decides the driver.
 
@@ -9,6 +9,15 @@ SQLite and libSQL stores for etchd-base. One store implementation runs on three 
 | `node:sqlite` | `fromNodeSqlite(db)` | None |
 | `bun:sqlite` | `fromBunSqlite(db)` | None |
 | `@libsql/client` | `fromLibsql(client)` | 4,000,000 bytes, set with `fromLibsql(client, { maxBatchBytes })` |
+
+## Install
+
+```sh
+npm install etchd-base etchd-sqlite-libsql
+```
+
+Needs Node 26 or later.
+Add `@libsql/client` if you use libSQL.
 
 ## Usage
 
@@ -88,3 +97,18 @@ We have not tested whether hosted Turso is affected. A local libSQL file does no
 - `npm run test:server`: the libSQL tests against a throwaway libSQL server in Docker, pinned by digest. Set `ETCHD_TEST_LIBSQL_URL` and optionally `ETCHD_TEST_LIBSQL_AUTH_TOKEN` to use an existing server instead. **These tests drop and recreate the store's tables; use a disposable database.** A hosted Turso run has not been done.
 
 Build and typecheck work with either runtime (`npm run build` / `bun run build`). A transport error can leave a libSQL commit's outcome unknown, so use idempotency keys for creates that are retried.
+
+## Releasing
+
+1. In a PR, set the new version with `npm version <version> --no-git-tag-version`, and merge it.
+2. Tag that commit on `main` as `v<version>` and push the tag. CI runs again, then the package is staged on npm.
+3. Approve the staged version on npmjs.com. Nothing is public until then.
+
+For a prerelease, use a version such as `0.2.0-beta.1`. It is staged under the `next` tag, so only people who run
+`npm install etchd-sqlite-libsql@next` get it.
+
+GitHub signs in to npm as a trusted publisher, so there is no npm token to store.
+
+## License
+
+[MIT](LICENSE)
